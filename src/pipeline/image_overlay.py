@@ -15,7 +15,7 @@ import pymupdf as fitz
 from src.config.languages import base_tag
 from src.config.settings import settings
 from src.pipeline.mineru_overlay_ocr import recognize_scans
-from src.rendering.image_overlay import OverlayFont, ScanOverlay
+from src.rendering.image_overlay import OverlayFont, ScanOverlay, _sanitize_overlay_text
 from src.schemas.bbox import BBox
 from src.schemas.translation import TranslationBatchRequest, TranslationItem
 from src.services.entity_protector import is_non_translatable
@@ -113,7 +113,7 @@ def _apply_page(scan, regions, answers, references):
         if region["status"] != "submitted":
             continue
         answer = answers.get(region["id"])
-        text = " ".join((answer.target_text or "").split()) if answer else ""
+        text = _sanitize_overlay_text(answer.target_text) if answer and answer.target_text else ""
         if not text or text.casefold() == " ".join(region["text"].split()).casefold():
             region["status"] = answer.outcome if answer and answer.outcome not in ("", "translated") else "no_translation"
             continue

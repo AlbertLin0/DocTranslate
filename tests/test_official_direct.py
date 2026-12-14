@@ -12,7 +12,9 @@ from src.config.settings import settings
 from src.pipeline.mineru_document import (
     apply_translations, is_natural_language_code, translation_nodes, unpack_document,
 )
-from src.pipeline.official_pdf import _renderer_python, render_document
+from src.pipeline.official_pdf import (
+    _renderer_python, _resolve_render_font, _sanitize_middle, render_document,
+)
 from src.pipeline.orchestrator import TranslationReconstructPipeline
 from src.schemas.bbox import BBox
 from src.schemas.translation import TranslationBatchRequest, TranslationBatchResponse, TranslationItem
@@ -713,3 +715,52 @@ class TranslationTests(unittest.TestCase):
             response.return_value.json.return_value = ["不完整"]
             response = client.translate_batch(request)
         self.assertEqual([i.outcome for i in response.items], ["service_error", "service_error"])
+
+    def test_official_pdf_sanitizes_control_chars_and_resolves_bundled_font(self):
+        raw_middle = {
+            "pages": [{"page_idx": 0, "blocks": [
+                {"type": "text", "content": [{"type": "text", "content": "Line1\r\nLine2\u2029\x85\x00\x0b\x1f"}]},
+                {"type": "table_body", "content": "<table><tr><td>A\r\nB\x00\x0c</td></tr></table>",
+                 "image_base64": "YWJj"},
+            ]}],
+        }
+        cleaned = _sanitize_middle(raw_middle)
+        self.assertEqual(cleaned["pages"][0]["blocks"][0]["content"][0]["content"], "Line1\nLine2\n\n")
+        self.assertEqual(cleaned["pages"][0]["blocks"][1]["content"], "<table><tr><td>A\nB</td></tr></table>")
+        self.assertEqual(cleaned["pages"][0]["blocks"][1]["image_base64"], "YWJj")
+        # Input middle dict must not be mutated in place.
+        self.assertIn("\x00", raw_middle["pages"][0]["blocks"][0]["content"][0]["content"])
+
+        resolved = _resolve_render_font(None, system_font=Path("/nonexistent/Arial Unicode.ttf"))
+        self.assertTrue(resolved.endswith("assets/fonts/GoNotoCurrent-Regular.ttf"))
+
+        try:
+            _renderer_python()
+        except RuntimeError:
+            return
+        native = {
+            "schema": "docvortex.middle", "schema_version": "2.0", "is_full_document": True,
+            "metadata": {"file_suffix": "pdf", "producer": {"name": "mineru", "version": "4.2.3"}},
+            "extensions": {"docvortex_layout": {"version": 1, "pages": [
+                {"page_idx": 0, "width_pt": 260, "height_pt": 300}
+            ]}},
+            "pages": [{"page_idx": 0, "blocks": [
+                {"type": "text", "index": 0, "bbox": [0.05, 0.05, 0.9, 0.35],
+                 "content": [{"type": "text", "content": "CleanA\r\nCleanB\x00\x0b\u2029CleanC"}]},
+                {"type": "table", "index": 1, "bbox": [0.05, 0.45, 0.9, 0.75],
+                 "content": [{"type": "table_body", "index": 1, "bbox": [0.05, 0.45, 0.9, 0.75],
+                              "content": "<table><tr><td>RowA\r\nRowB\x00\x0c</td><td>99</td></tr></table>"}]},
+            ]}],
+        }
+        with tempfile.TemporaryDirectory() as tmp, fitz.open() as src:
+            source, target = (Path(tmp) / name for name in ("source.pdf", "result.pdf"))
+            src.new_page(width=260, height=300)
+            src.save(source)
+            render_document(source, target, native, {}, {}, "pdf_original")
+            with fitz.open(target) as pdf:
+                text = pdf[0].get_text()
+                self.assertIn("CleanA", text)
+                self.assertIn("CleanB", text)
+                self.assertIn("CleanC", text)
+                self.assertIn("RowA", text)
+                self.assertIn("RowB", text)

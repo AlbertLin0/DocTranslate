@@ -2,6 +2,7 @@
 
 from io import BytesIO
 from pathlib import Path
+import unicodedata
 
 import cv2
 import numpy as np
@@ -9,17 +10,49 @@ from PIL import Image, ImageDraw, ImageFont
 import pymupdf as fitz
 
 
+_BUNDLED_FONT = Path(__file__).resolve().parents[2] / "assets" / "fonts" / "GoNotoCurrent-Regular.ttf"
+_SYSTEM_FONT = Path("/Library/Fonts/Arial Unicode.ttf")
+
+
+def _sanitize_overlay_text(text):
+    """Strip control chars and paragraph separators so single-line Pillow/libraqm layout won't fail."""
+    cleaned = []
+    for ch in text or "":
+        code = ord(ch)
+        if 0xD800 <= code <= 0xDFFF or ch == "\x00":
+            continue
+        if ch in ("\r", "\n", "\t", "\u2028", "\u2029", "\x85") or unicodedata.bidirectional(ch) == "B":
+            cleaned.append(" ")
+        elif unicodedata.category(ch) == "Cc":
+            continue
+        else:
+            cleaned.append(ch)
+    return " ".join("".join(cleaned).split())
+
+
+def _resolve_overlay_font(configured=None, *, system_font=_SYSTEM_FONT, bundled_font=_BUNDLED_FONT):
+    if configured:
+        return str(configured)
+    if system_font.is_file():
+        return str(system_font)
+    if bundled_font.is_file():
+        return str(bundled_font)
+    return None
+
+
 class OverlayFont:
     def __init__(self, configured=None):
-        system_font = Path("/Library/Fonts/Arial Unicode.ttf")
-        self.path = configured or (str(system_font) if system_font.is_file() else None)
+        self.path = _resolve_overlay_font(configured)
         self.buffer = None if self.path else fitz.Font("cjk").buffer
         self.fonts = {}
+        self._basic_fonts = {}
 
-    def at(self, size):
-        if size not in self.fonts:
-            self.fonts[size] = ImageFont.truetype(self.path or BytesIO(self.buffer), size)
-        return self.fonts[size]
+    def at(self, size, *, basic=False):
+        cache = self._basic_fonts if basic else self.fonts
+        if size not in cache:
+            kwargs = {"layout_engine": ImageFont.Layout.BASIC} if basic and hasattr(ImageFont, "Layout") else {}
+            cache[size] = ImageFont.truetype(self.path or BytesIO(self.buffer), size, **kwargs)
+        return cache[size]
 
 
 def _dotted_rules(dark):
@@ -86,18 +119,51 @@ def _protected_ink(pixels, gray, *, protect_leaders=False):
     return colored, rules != 0
 
 
+def _font_at(fonts, size, *, basic=False):
+    if basic:
+        try:
+            return fonts.at(size, basic=True)
+        except TypeError:
+            return fonts.at(size)
+    return fonts.at(size)
+
+
+def _measure_text(draw, text, fonts, size, *, basic=False):
+    font = _font_at(fonts, size, basic=basic)
+    try:
+        return font, draw.textbbox((0, 0), text, font=font), basic
+    except RuntimeError:
+        if basic:
+            raise
+        fallback = _font_at(fonts, size, basic=True)
+        return fallback, draw.textbbox((0, 0), text, font=fallback), True
+
+
 def _glyphs(text, width, height, y_center, ink_height, fonts, centered, left_anchor):
+    text = _sanitize_overlay_text(text)
+    if not text:
+        return None
     layer = Image.new("L", (width, height))
     draw = ImageDraw.Draw(layer)
     max_ink_height = min(height, max(5, round(ink_height * 1.12)))
     for size in range(round(max_ink_height * 1.25), max(5, round(max_ink_height * .48)) - 1, -1):
-        font = fonts.at(size)
-        left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+        font, (left, top, right, bottom), used_basic = _measure_text(draw, text, fonts, size)
         ink_width, glyph_height = right - left, bottom - top
         if ink_width <= width - left_anchor and 0 < glyph_height <= max_ink_height:
             x = (width - ink_width) // 2 if centered else left_anchor
             y = min(height - glyph_height, max(0, round(y_center - glyph_height / 2)))
-            draw.text((x - left, y - top), text, font=font, fill=255)
+            try:
+                draw.text((x - left, y - top), text, font=font, fill=255)
+            except RuntimeError:
+                if used_basic:
+                    raise
+                font, (left, top, right, bottom), _ = _measure_text(draw, text, fonts, size, basic=True)
+                ink_width, glyph_height = right - left, bottom - top
+                if not (ink_width <= width - left_anchor and 0 < glyph_height <= max_ink_height):
+                    continue
+                x = (width - ink_width) // 2 if centered else left_anchor
+                y = min(height - glyph_height, max(0, round(y_center - glyph_height / 2)))
+                draw.text((x - left, y - top), text, font=font, fill=255)
             return np.asarray(layer)
     return None
 

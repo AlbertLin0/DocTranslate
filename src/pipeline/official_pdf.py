@@ -6,6 +6,7 @@ from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,46 @@ from src.config.settings import settings
 
 
 LAYOUT_MODES = {"pdf_original", "pdf_reflow", "pdf_both"}
+_BUNDLED_FONT = Path(__file__).resolve().parents[2] / "assets" / "fonts" / "GoNotoCurrent-Regular.ttf"
+_SYSTEM_FONT = Path("/Library/Fonts/Arial Unicode.ttf")
+_XML_ILLEGAL_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\ufffe\uffff]")
+_BINARY_KEYS = frozenset({"image_base64", "image_path"})
+
+
+def _sanitize_pdf_text(text):
+    if not text:
+        return text
+    text = (
+        text.replace("\r\n", "\n")
+        .replace("\r", "\n")
+        .replace("\u2028", "\n")
+        .replace("\u2029", "\n")
+        .replace("\x85", "\n")
+    )
+    return _XML_ILLEGAL_CONTROL.sub("", text)
+
+
+def _sanitize_middle(value):
+    if isinstance(value, str):
+        return _sanitize_pdf_text(value)
+    if isinstance(value, list):
+        return [_sanitize_middle(item) for item in value]
+    if isinstance(value, dict):
+        return {
+            key: (item if key in _BINARY_KEYS else _sanitize_middle(item))
+            for key, item in value.items()
+        }
+    return value
+
+
+def _resolve_render_font(configured=None, *, system_font=_SYSTEM_FONT, bundled_font=_BUNDLED_FONT):
+    if configured:
+        return str(configured)
+    if system_font.is_file():
+        return str(system_font)
+    if bundled_font.is_file():
+        return str(bundled_font)
+    return ""
 
 
 def _renderer_python():
@@ -78,8 +119,7 @@ def render_document(source, output, middle, assets, turns, mode, debug_dir=None,
     """Use official PDF bytes as the product. There is no text-box composition."""
     runtime = _renderer_python()
     worker = Path(__file__).resolve().parents[1] / "rendering" / "mineru_pdf_worker.py"
-    system_font = Path("/Library/Fonts/Arial Unicode.ttf")
-    font = settings.MINERU_RENDER_FONT or (str(system_font) if system_font.is_file() else "")
+    font = _resolve_render_font(settings.MINERU_RENDER_FONT)
     layouts = ("original", "reflow") if mode == "pdf_both" else (mode.removeprefix("pdf_"),)
     alternate = output.with_name(f"{output.stem}_reflow.pdf") if mode == "pdf_both" else None
     if alternate and alternate.resolve() == source.resolve():
@@ -88,7 +128,7 @@ def render_document(source, output, middle, assets, turns, mode, debug_dir=None,
     with TemporaryDirectory(prefix=".mineru_", dir=output.parent) as temp:
         folder = Path(temp).resolve()
         data = folder / "middle.json"
-        data.write_text(json.dumps(middle, ensure_ascii=False), encoding="utf-8")
+        data.write_text(json.dumps(_sanitize_middle(middle), ensure_ascii=False), encoding="utf-8")
         _save_assets(folder / "assets", assets)
         for layout in layouts:
             path = folder / f"{layout}.pdf"

@@ -2,7 +2,7 @@ import importlib.util
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pymupdf as fitz
 
@@ -143,6 +143,37 @@ class ImageOverlayTests(unittest.TestCase):
                       quad=[[.2, .3], [.6, .3], [.6, .35], [.2, .35]])
         self.assertEqual(_select_fields([[region]], "th", "zh", [[]]), [])
         self.assertEqual(region["status"], "kept_original")
+
+    def test_overlay_sanitizes_raqm_separators_and_falls_back_to_basic_layout(self):
+        from PIL import ImageDraw, ImageFont
+        from src.rendering.image_overlay import (
+            OverlayFont, _glyphs, _resolve_overlay_font, _sanitize_overlay_text,
+        )
+
+        self.assertEqual(_sanitize_overlay_text("付款\r\n金额\u2029\x85\x1c\x00\x0b\ud800"), "付款 金额")
+        self.assertEqual(_sanitize_overlay_text(" \x00\r\n "), "")
+        resolved = _resolve_overlay_font(None, system_font=Path("/nonexistent/Arial Unicode.ttf"))
+        self.assertIsNotNone(resolved)
+        self.assertTrue(resolved.endswith("assets/fonts/GoNotoCurrent-Regular.ttf"))
+
+        fonts = OverlayFont()
+        calls = []
+        real_textbbox = ImageDraw.ImageDraw.textbbox
+
+        def flaky_textbbox(draw_self, xy, text, font=None, *args, **kwargs):
+            calls.append(getattr(font, "layout_engine", None))
+            if len(calls) == 1:
+                raise RuntimeError("raqm_layout() failed.")
+            return real_textbbox(draw_self, xy, text, font=font, *args, **kwargs)
+
+        with patch.object(ImageDraw.ImageDraw, "textbbox", flaky_textbbox):
+            glyphs = _glyphs("付款\r\n金额\u2029\x00", 180, 48, 24, 22, fonts, False, 4)
+
+        self.assertIsNotNone(glyphs)
+        self.assertTrue(glyphs.any())
+        self.assertGreaterEqual(len(calls), 2)
+        if hasattr(ImageFont, "Layout"):
+            self.assertEqual(calls[1], ImageFont.Layout.BASIC)
 
 
 class MinerUOCRRequestTests(unittest.TestCase):

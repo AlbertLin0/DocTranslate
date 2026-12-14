@@ -257,6 +257,10 @@ class _SourceTable(table_layout.SpatialTableContent):
 
 class _OriginalRenderer(OriginalPdfRenderer):
     def _structured_table(self, block, page_idx):
+        if isinstance(block.content, str):
+            cleaned_html = _sanitize_pdf_text(block.content)
+            if cleaned_html != block.content:
+                block = block.model_copy(update={"content": cleaned_html})
         try:
             grids = self._table_content(block, block.content).grids(block.content)
         except pdf_table.PdfTableError as exc:
@@ -376,9 +380,28 @@ def _table_constraints():
         original.place_tables = native_place_tables
 
 
+_XML_ILLEGAL_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\ufffe\uffff]")
+
+
+def _sanitize_pdf_text(text):
+    if not text:
+        return text
+    text = (
+        text.replace("\r\n", "\n")
+        .replace("\r", "\n")
+        .replace("\u2028", "\n")
+        .replace("\u2029", "\n")
+        .replace("\x85", "\n")
+    )
+    return _XML_ILLEGAL_CONTROL.sub("", text)
+
+
 def _normalize_span_newlines(span):
-    if isinstance(span, TextSpan) and "\r" in span.content:
-        return span.model_copy(update={"content": span.content.replace("\r\n", "\n").replace("\r", "\n")})
+    if isinstance(span, TextSpan):
+        cleaned = _sanitize_pdf_text(span.content)
+        if cleaned != span.content:
+            return span.model_copy(update={"content": cleaned})
+        return span
     if isinstance(span, HyperlinkSpan):
         return span.model_copy(update={"content": [_normalize_span_newlines(child) for child in span.content]})
     return span
