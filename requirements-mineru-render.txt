@@ -1,0 +1,2 @@
+# The official MinerU 4.3.0 PDF renderer, in a separate Python 3.11+ environment.
+docvortex==0.7.2

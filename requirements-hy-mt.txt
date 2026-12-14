@@ -1,0 +1,2 @@
+# Optional local HY-MT1.5 runtime on Apple Silicon.
+mlx-lm==0.32.2

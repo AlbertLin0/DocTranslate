@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocTranslate - 扫描件原位翻译服务</title>
+  <style>
+    :root{color-scheme:light;--bg:#f2f5f2;--surface:#fff;--text:#20352f;--muted:#75857e;--line:#dce6df;--green:#08664f;--green2:#0b795d;--soft:#eef5f0;--preview:#f0f4f0;--shadow:0 8px 24px rgba(28,65,49,.045)}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;height:100%;color:var(--text);background:var(--bg);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}body{overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}svg{display:block;flex:0 0 auto}.is-hidden{display:none!important}
+    .topbar{height:54px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 14px;position:relative;z-index:5}.topbar-inner{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:29px;height:29px;display:grid;place-items:center;color:#fff;background:var(--green);border-radius:8px}.brand-name{font-size:14px;font-weight:760;letter-spacing:-.3px}.brand-caption{font-size:12px;color:var(--muted);border-left:1px solid var(--line);padding-left:12px;margin-left:2px}.topbar-tools{display:flex;align-items:center;gap:10px}.health-status{display:none;align-items:center;gap:7px;color:var(--muted);font-size:12px}.health-dot{width:7px;height:7px;border-radius:50%;background:#aab3c3}.health-dot.is-ok{background:#27ae78}.health-dot.is-error{background:#d84d5b}.health-text.is-ok{color:var(--green)}.health-text.is-error{color:#c43d4b}.api-input{display:none;width:210px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:12px}.topbar-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #cbded2;border-radius:8px;background:#fff;color:var(--green);font-size:12px;font-weight:650}.topbar-btn:hover{background:var(--soft)}
+    .page-shell{height:calc(100vh - 54px);padding:10px;display:grid;grid-template-columns:255px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px;min-height:0}.page-heading,.instructions{display:none}.workspace-grid{display:contents}.workspace-sidebar{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden}.workspace-sidebar::-webkit-scrollbar{width:6px}.workspace-sidebar::-webkit-scrollbar-thumb{background:#c3d9ca;border-radius:4px}.workspace-sidebar::-webkit-scrollbar-thumb:hover{background:#a9cbbb}.workspace-sidebar::-webkit-scrollbar-track{background:transparent}.workspace-main{grid-column:2;grid-row:1;min-width:0;min-height:0}.panel{border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}.settings-panel{padding:13px}.section-title{margin:0 0 10px;font-size:13px;font-weight:750}.section-title svg{display:none}.field{margin-top:10px}.field label{display:block;margin-bottom:5px;color:#687a71;font-size:11px;font-weight:650}.field-select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:#294139;background:#fff;font-size:12px;min-height:34px}.field-select:focus,.api-input:focus{outline:2px solid #0b795d22;border-color:var(--green2)}.primary-button{width:100%;margin-top:12px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;border-radius:8px;color:#fff;background:var(--green);font-size:12px;font-weight:700;transition:.15s}.primary-button:hover:not(:disabled){background:#07543f}.primary-button:disabled{opacity:.48;cursor:not-allowed}.drop-zone{min-height:90px;margin:0 0 9px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px dashed #a9cbbb;border-radius:10px;background:#f5f9f6;cursor:pointer;transition:.18s}.drop-zone:hover,.drop-zone.drag-over{border-color:var(--green2);background:#edf6f0}.upload-icon{width:32px;height:32px;margin-bottom:5px;display:grid;place-items:center;color:var(--green);border-radius:9px;background:#e8f2eb}.upload-icon svg{width:19px;height:19px}.drop-title{margin-bottom:3px;font-size:12px;font-weight:700}.drop-hint{color:var(--muted);font-size:10px}.file-input{display:none}.paste-row{display:flex;align-items:center;justify-content:space-between;padding:3px 7px 10px;border-bottom:1px solid var(--line);color:#667970;font-size:12px;cursor:pointer}.paste-row:hover{color:var(--green)}.paste-row kbd{padding:2px 5px;border:1px solid var(--line);border-radius:4px;background:#f6f8f6;font-size:10px}.lang-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lang-row .field{min-width:0}.collapsible{margin-top:10px;border:1px solid var(--line);border-radius:8px;background:#fafcfb;overflow:hidden}.collapsible-toggle{width:100%;padding:9px 10px;display:flex;align-items:center;justify-content:space-between;border:0;background:transparent;color:#61746a;font-size:11px;font-weight:650}.collapsible-body{padding:0 10px 10px}.collapsible-body .field:first-child{margin-top:0}.collapsible-body.is-collapsed{display:none}.collapsible-toggle.is-collapsed .collapsible-arrow{transform:rotate(-90deg)}
+    .preview-workspace{height:100%;min-height:0;padding:10px;display:flex;flex-direction:column}.preview-toolbar{min-height:27px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:10px}.preview-heading{font-size:13px;font-weight:750}.toolbar-actions{display:flex;align-items:center;gap:7px}.segmented{display:flex;align-items:center;padding:3px;border-radius:8px;background:#edf2ee;gap:2px}.segmented button{padding:5px 9px;border:0;border-radius:6px;background:transparent;color:#84928b;font-size:11px}.segmented button.active{background:#fff;color:var(--green);box-shadow:0 1px 3px #193d2b18;font-weight:700}.icon-btn{width:30px;height:29px;display:grid;place-items:center;border:1px solid var(--line);border-radius:7px;background:#fff;color:#6d8076}.download-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;color:#61766b;background:#f8faf8;font-size:11px;font-weight:650}.download-button:hover{color:var(--green);border-color:#b8d0c1}.preview-panes{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}.preview-pane{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--preview)}.pane-label{height:27px;flex:0 0 27px;padding:6px 9px;border-bottom:1px solid var(--line);background:#f8faf8;color:#687a71;font-size:11px;font-weight:650}.preview-container{position:relative;flex:1;min-height:0;overflow:auto;background:var(--preview);display:flex;align-items:center;justify-content:center}.preview-container img{display:block;width:100%;height:auto;object-fit:contain}.preview-container iframe{display:block;width:100%;height:100%;min-height:400px;border:0;background:#fff}.empty-state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#6d8076;text-align:center;pointer-events:none}.empty-icon{width:70px;height:80px;margin-bottom:14px;display:grid;place-items:center;color:#91b5a1;transform:rotate(-7deg)}.empty-icon svg{width:64px;height:74px;filter:drop-shadow(5px 4px 0 #d8e8dc)}.empty-title{margin-bottom:6px;color:#2d4037;font-size:13px;font-weight:750}.empty-desc{font-size:11px;color:#829188}.preview-container.has-content{display:block}.preview-container.has-content img{width:100%;height:auto}.preview-container.has-content iframe{height:100%}.workspace-footer{height:23px;flex:0 0 23px;display:flex;align-items:flex-end;gap:8px;color:#71847a;font-size:10px}.footer-sep{color:#aebcb4}.footer-dot{width:12px;height:12px;border:1.5px solid var(--green);border-radius:50%;display:inline-block;position:relative}.footer-dot:after{content:"";position:absolute;width:3px;height:3px;left:3px;top:2px;border-left:1px solid var(--green);border-bottom:1px solid var(--green)}.status-panel{padding:12px}.status-panel .section-title{margin-bottom:8px}.status-message{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650}.status-message.is-success{color:var(--green)}.status-message.is-error{color:#c43d4b}.status-details{margin-top:7px;color:var(--muted);font-size:10px;line-height:1.6;overflow-wrap:anywhere}.progress-track{height:5px;margin-top:9px;overflow:hidden;border-radius:8px;background:#edf0f7}.progress-value{width:35%;height:100%;border-radius:inherit;background:var(--green);animation:progress-pulse 1.2s ease-in-out infinite alternate}@keyframes progress-pulse{to{opacity:.55}}.spinner{width:16px;height:16px;border:2px solid #ffffff70;border-top-color:currentColor;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.log-panel{display:none}.log-container{height:150px;padding:10px;overflow:auto;color:#86efac;background:#172033;font:10px/1.6 ui-monospace,monospace}.log-entry.is-error{color:#fca5a5}.log-entry.is-success{color:#93c5fd}.log-entry.is-warn{color:#facc15}.log-placeholder{color:#94a3b8}
+    .workspace-sidebar.is-collapsed{display:none}.page-shell.sidebar-collapsed{grid-template-columns:minmax(0,1fr)}.page-shell.sidebar-collapsed .workspace-main{grid-column:1}.preview-workspace.mode-source .result-pane,.preview-workspace.mode-translation .source-pane{display:none}.preview-workspace.mode-source .preview-panes,.preview-workspace.mode-translation .preview-panes{grid-template-columns:minmax(0,1fr)}.preview-workspace.fit-page .preview-container img{width:auto;max-width:100%;max-height:100%;object-fit:contain}.preview-workspace.fullscreen{position:fixed;inset:0;z-index:20;height:100vh;background:var(--surface);padding:12px}.fade-in{animation:fade-in .2s ease-out}@keyframes fade-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:800px){body{overflow:auto}.page-shell{height:auto;min-height:calc(100vh - 54px);grid-template-columns:1fr;grid-template-rows:auto minmax(65vh,1fr)}.workspace-sidebar{grid-column:1;grid-row:1}.workspace-main{grid-column:1;grid-row:2;min-height:70vh}.preview-workspace{min-height:70vh}.preview-panes{grid-template-columns:1fr 1fr}.topbar-btn span{display:none}}
+    @media(max-width:560px){.page-shell{padding:8px;gap:8px}.preview-toolbar{align-items:flex-start;flex-direction:column}.toolbar-actions{width:100%;flex-wrap:wrap}.preview-panes{grid-template-columns:1fr;grid-template-rows:minmax(42vh,1fr) minmax(42vh,1fr)}.preview-workspace.mode-source .preview-panes,.preview-workspace.mode-translation .preview-panes{grid-template-rows:minmax(65vh,1fr)}.brand-caption{display:none}.settings-panel{padding:11px}}
+    @media(max-width:800px){.workspace-sidebar{overflow:visible}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brand">
+        <div class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3h8l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg></div>
+        <div class="brand-name">DocTranslate</div><div class="brand-caption">文档翻译</div>
+      </div>
+      <div class="topbar-tools">
+        <div class="health-status" id="healthStatus"><span class="health-dot" id="healthDot"></span><span class="health-text" id="healthText">检测中...</span></div>
+        <input class="api-input" type="text" id="apiBase" value="http://localhost:8188" placeholder="API 地址" aria-label="API 地址">
+        <button class="topbar-btn" type="button" id="sidebarToggle" onclick="toggleSidebar()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg><span>收起文件栏</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="page-shell" id="pageShell">
+    <aside class="workspace-sidebar" id="workspaceSidebar">
+      <section class="panel settings-panel">
+        <h2 class="section-title">添加文件</h2>
+        <section class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="选择或拖放 PDF 或图片文件">
+          <input type="file" id="fileInput" accept="image/*,application/pdf" class="file-input">
+          <div class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 0 1-.9-7.9A5 5 0 0 1 15.9 6H16a5 5 0 0 1 1 9.9M15 13l-3-3m0 0-3 3m3-3v8"/></svg></div>
+          <div class="drop-title">拖拽文件到这里</div><div class="drop-hint">PDF、JPG、PNG、WebP</div>
+          <span style="margin-top:7px;padding:5px 10px;border:1px solid #c9ddd0;border-radius:6px;background:#fff;color:#08664f;font-size:11px;font-weight:650">选择文件</span>
+        </section>
+        <div class="field"><label for="glossaryInput">术语表（Excel）</label><input type="file" id="glossaryInput" accept=".xlsx,.xlsm" class="field-select" style="padding:5px"><div id="glossaryStatus" class="drop-hint">未上传术语表</div></div>
+        <div class="paste-row" id="pasteButton" role="button" tabindex="0"><span>▤　粘贴截图</span><kbd>⌘ V</kbd></div>
+        <div class="field"><label for="modelPreset">翻译模型</label><select id="modelPreset" class="field-select"><option value="deepseek-v4">DeepSeek V4</option><option value="Qwen3.6-35B-A3B">Qwen3.6-35B-A3B</option></select></div>
+        <div class="lang-row">
+          <div class="field"><label for="sourceLang">源语种</label><select id="sourceLang" class="field-select"><option value="auto">自动识别</option><option value="en">英语</option><option value="es">西班牙语</option><option value="fr">法语</option><option value="de">德语</option><option value="ru">俄语</option><option value="th">泰语</option><option value="zh">中文</option><option value="ja">日语</option><option value="ko">韩语</option><option value="pt">葡萄牙语</option><option value="ar">阿拉伯语</option></select></div>
+          <div class="field"><label for="targetLang">目标语种</label><select id="targetLang" class="field-select"><option value="zh">中文</option><option value="zh-tw">繁体中文</option><option value="en">英语</option><option value="ja">日语</option><option value="ko">韩语</option><option value="fr">法语</option><option value="es">西班牙语</option><option value="de">德语</option><option value="ru">俄语</option><option value="th">泰语</option></select></div>
+        </div>
+        <div class="collapsible">
+          <button type="button" id="llmConfigToggle" class="collapsible-toggle is-collapsed" onclick="toggleLlmConfig()" aria-expanded="false"><span>高级设置（LLM）</span><svg class="collapsible-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="collapsible-body is-collapsed" id="llmConfigBody">
+            <div class="field"><label for="llmBaseUrl">LLM_BASE_URL</label><input type="text" id="llmBaseUrl" class="field-select" placeholder="http://10.16.6.191:3000/v1"></div>
+            <div class="field"><label for="llmApiKey">LLM_API_KEY</label><input type="password" id="llmApiKey" class="field-select" placeholder="留空则使用服务端默认"></div>
+            <div class="field"><label for="llmModel">LLM_MODEL（覆盖模型选择）</label><input type="text" id="llmModel" class="field-select" placeholder="deepseek-v4"></div>
+          </div>
+        </div>
+        <button type="button" id="translateBtn" class="primary-button" onclick="startTranslate()" disabled><span>开始翻译</span><span>→</span></button>
+      </section>
+      <section id="statusCard" class="panel status-panel is-hidden fade-in"><h2 class="section-title">处理状态</h2><div id="statusContent"></div></section>
+      <section class="panel log-panel"><div class="log-heading"><h2 class="section-title">操作日志</h2><button type="button" class="text-button" onclick="clearLogs()">清空</button></div><div id="logContainer" class="log-container"><div class="log-placeholder">等待操作...</div></div></section>
+    </aside>
+    <section class="panel workspace-main preview-workspace" id="previewWorkspace">
+      <div class="preview-toolbar">
+        <div class="preview-heading">文档预览</div>
+        <div class="toolbar-actions">
+          <div class="segmented" aria-label="预览模式"><button type="button" class="active" data-view="compare" onclick="setPreviewMode('compare',this)">对照</button><button type="button" data-view="source" onclick="setPreviewMode('source',this)">原件</button><button type="button" data-view="translation" onclick="setPreviewMode('translation',this)">译文</button></div>
+          <div class="segmented" aria-label="缩放模式"><button type="button" class="active" data-fit="width" onclick="setFitMode('width',this)">适合宽度</button><button type="button" data-fit="page" onclick="setFitMode('page',this)">整页</button></div>
+          <button type="button" class="icon-btn" title="全屏" onclick="toggleFullscreen()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg></button>
+          <button type="button" onclick="downloadResult()" class="download-button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1m-4-4-4 4m0 0-4-4m4 4V4"/></svg>下载译文</button>
+        </div>
+      </div>
+      <div class="preview-panes">
+        <section class="preview-pane source-pane"><div class="pane-label">原件</div><div id="previewContainer" class="preview-container"><div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 64 74" fill="none"><path d="M13 8 43 4c6-1 11 3 12 9l7 46c1 5-3 9-8 10l-31 4c-5 1-9-3-10-8L6 19c-1-5 2-10 7-11Z" fill="#e6f0e9" stroke="#c3d9ca"/><path d="M8 13 38 8c6-1 10 3 11 9l7 45c1 5-3 9-8 10l-30 4c-5 1-9-3-10-8L2 24c-1-5 1-10 6-11Z" fill="#fff" stroke="#b7d1c0"/><path d="m20 31 22-3M21 39l22-3M22 47l15-2" stroke="#8fb7a0" stroke-width="2" stroke-linecap="round"/></svg></div><div class="empty-title">等待添加文件</div><div class="empty-desc">选择文件或粘贴截图后即可查看。</div></div></div></section>
+        <section class="preview-pane result-pane"><div class="pane-label">译文</div><div id="resultContainer" class="preview-container"><div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 64 74" fill="none"><path d="M13 8 43 4c6-1 11 3 12 9l7 46c1 5-3 9-8 10l-31 4c-5 1-9-3-10-8L6 19c-1-5 2-10 7-11Z" fill="#e6f0e9" stroke="#c3d9ca"/><path d="M8 13 38 8c6-1 10 3 11 9l7 45c1 5-3 9-8 10l-30 4c-5 1-9-3-10-8L2 24c-1-5 1-10 6-11Z" fill="#fff" stroke="#b7d1c0"/><path d="m20 31 22-3M21 39l22-3M22 47l15-2" stroke="#8fb7a0" stroke-width="2" stroke-linecap="round"/></svg></div><div class="empty-title">暂无译文</div><div class="empty-desc">添加文件并开始翻译后，可在这里查看译文。</div></div></div></section>
+      </div>
+      <div class="workspace-footer"><span class="footer-dot"></span><span>总耗时</span><strong id="elapsedLabel">等待翻译</strong><span class="footer-sep">·</span><span>解析</span><strong id="parseLabel">—</strong><span>翻译</span><strong id="translateLabel">—</strong><span>渲染</span><strong id="renderLabel">—</strong></div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    let selectedFile = null;
+    let translatedBlob = null;
+    let translatedFileName = null;
+    let originalUrl = null;
+    let translatedUrl = null;
+    const byId = id => document.getElementById(id);
+    let glossaryRows = [];
+    const glossaryInput = byId("glossaryInput");
+    glossaryInput.addEventListener("change", async () => {
+      const file = glossaryInput.files[0];
+      if (!file) return;
+      try {
+        const data = new Uint8Array(await file.arrayBuffer());
+        const workbook = XLSX.read(data, {type: "array"});
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, {header: 1, defval: ""});
+        glossaryRows = rows.length > 1 ? rows.slice(1).map(row => Object.fromEntries(rows[0].map((h, i) => [String(h).trim(), String(row[i] ?? "").trim()]))) : [];
+        byId("glossaryStatus").textContent = `已载入 ${glossaryRows.length} 条术语：${file.name}`;
+        log(`术语表已载入 ${glossaryRows.length} 条`, "success");
+      } catch (error) {
+        glossaryRows = [];
+        byId("glossaryStatus").textContent = "读取失败，请上传有效的 .xlsx 文件";
+        log(`术语表读取失败: ${error.message}`, "error");
+      }
+    });
+
+    function targetGlossary() {
+      const target = byId("targetLang").value;
+      const langs = {zh:["中文","中文简拼"],en:["英语","英语简拼"],es:["西班牙语","西班牙语简拼"],th:["泰语","泰语简拼"],de:["德语","德语简拼"],fr:["法语","法语简拼"],ru:["俄语","俄语简拼"],tr:["土耳其语","土耳其语简拼"],pl:["波兰语","波兰语简拼"]};
+      const [name, shortName] = langs[target] || [];
+      if (!name) return [];
+      const sourceColumns = {zh:"中文",en:"英语",es:"西班牙语",th:"泰语",de:"德语",fr:"法语",ru:"俄语",tr:"土耳其语",pl:"波兰语"};
+      const selectedSource = byId("sourceLang").value;
+      const columns = selectedSource === "auto"
+        ? Object.values(sourceColumns)
+        : [sourceColumns[selectedSource]].filter(Boolean);
+      const entries = [];
+      for (const row of glossaryRows) {
+        const dest = row[name] || row[shortName];
+        if (dest) for (const sourceColumn of columns) {
+          const source = row[sourceColumn];
+          if (source && source !== dest) entries.push({source, target: dest});
+        }
+      }
+      return entries;
+    }
+
+    const logEl = () => byId("logContainer");
+    const apiBase = () => byId("apiBase").value.trim().replace(/\/+$/, "");
+
+    function log(message, type = "info") {
+      const el = logEl();
+      if (el.firstElementChild?.classList.contains("log-placeholder")) el.replaceChildren();
+      const entry = document.createElement("div");
+      entry.className = "log-entry" + (type === "info" ? "" : " is-" + type);
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      el.appendChild(entry);
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function clearLogs() {
+      logEl().innerHTML = '<div class="log-placeholder">已清空</div>';
+    }
+
+    function toggleLlmConfig() {
+      const body = byId("llmConfigBody");
+      const toggle = byId("llmConfigToggle");
+      const collapsed = body.classList.toggle("is-collapsed");
+      toggle.classList.toggle("is-collapsed", collapsed);
+      toggle.setAttribute("aria-expanded", String(!collapsed));
+    }
+    function toggleSidebar(){
+      const sidebar=byId("workspaceSidebar"), shell=byId("pageShell"), btn=byId("sidebarToggle");
+      const collapsed=sidebar.classList.toggle("is-collapsed"); shell.classList.toggle("sidebar-collapsed",collapsed);
+      btn.querySelector("span").textContent=collapsed?"展开文件栏":"收起文件栏";
+    }
+    function setPreviewMode(mode,button){
+      const ws=byId("previewWorkspace"); ws.classList.remove("mode-source","mode-translation");
+      if(mode!=="compare") ws.classList.add("mode-"+mode);
+      document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b===button));
+    }
+    function setFitMode(mode,button){
+      byId("previewWorkspace").classList.toggle("fit-page",mode==="page");
+      document.querySelectorAll("[data-fit]").forEach(b=>b.classList.toggle("active",b===button));
+    }
+    function toggleFullscreen(){byId("previewWorkspace").classList.toggle("fullscreen");}
+    async function pasteScreenshot(){
+      try{
+        if(!navigator.clipboard?.read) throw new Error("当前浏览器不支持读取剪贴板，请使用 Ctrl/⌘+V 粘贴");
+        const items=await navigator.clipboard.read();
+        for(const item of items){const type=item.types.find(t=>t.startsWith("image/"));if(type){const blob=await item.getType(type);handleFile(new File([blob],"clipboard-"+Date.now()+".png",{type}));return;}}
+        throw new Error("剪贴板中没有图片");
+      }catch(e){log(e.message,"warn");}
+    }
+
+    function humanSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function setHealth(state, message) {
+      byId("healthDot").className = "health-dot" + (state ? " is-" + state : "");
+      byId("healthText").className = "health-text" + (state ? " is-" + state : "");
+      byId("healthText").textContent = message;
+    }
+
+    async function checkHealth() {
+      try {
+        const response = await fetch(apiBase() + "/health");
+        const data = await response.json();
+        if (response.ok && data.status === "ok") {
+          setHealth("ok", "服务正常");
+          const llmBase = byId("llmBaseUrl");
+          if (llmBase && !llmBase.value.trim() && data.translation_url) llmBase.value = data.translation_url;
+          log(`服务连接正常 (provider: ${data.translation_provider}, mineru: ${data.mineru_url})`, "success");
+        } else {
+          setHealth("error", "服务异常");
+        }
+      } catch (error) {
+        setHealth("error", "无法连接");
+        log(`服务连接失败: ${error.message}`, "error");
+      }
+    }
+    setInterval(checkHealth, 10000);
+    checkHealth();
+
+    const dropZone = byId("dropZone");
+    const fileInput = byId("fileInput");
+    ["dragenter", "dragover"].forEach(eventName => dropZone.addEventListener(eventName, event => {
+      event.preventDefault();
+      dropZone.classList.add("drag-over");
+    }));
+    ["dragleave", "drop"].forEach(eventName => dropZone.addEventListener(eventName, event => {
+      event.preventDefault();
+      dropZone.classList.remove("drag-over");
+    }));
+    dropZone.addEventListener("drop", event => handleFile(event.dataTransfer.files[0]));
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        fileInput.click();
+      }
+    });
+    fileInput.addEventListener("change", event => handleFile(event.target.files[0]));
+
+    function handleFile(file) {
+      if (!file) return;
+      if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
+        alert("请上传 PDF 或图片文件");
+        return;
+      }
+      selectedFile = file;
+      translatedBlob = null;
+      translatedFileName = null;
+      if (originalUrl) URL.revokeObjectURL(originalUrl);
+      if (translatedUrl) URL.revokeObjectURL(translatedUrl);
+      originalUrl = URL.createObjectURL(file);
+      translatedUrl = null;
+      showFileInfo(file);
+      renderDocument(byId("previewContainer"), originalUrl, file, "原文预览");
+      byId("translateBtn").disabled = false;
+      byId("resultContainer").innerHTML = emptyStateHtml("暂无译文", "添加文件并开始翻译后，可在这里查看译文。");
+      byId("resultContainer").classList.remove("has-content");
+      byId("statusCard").classList.add("is-hidden");
+      byId("elapsedLabel").textContent = "等待翻译";
+      byId("parseLabel").textContent = "—";
+      byId("translateLabel").textContent = "—";
+      byId("renderLabel").textContent = "—";
+      log(`已选择文件: ${file.name} (${humanSize(file.size)})`, "success");
+    }
+
+    function showFileInfo(file) {
+      byId("dropZone").querySelector(".drop-title").textContent = file.name;
+      byId("dropZone").querySelector(".drop-hint").textContent = `${humanSize(file.size)} · ${file.type || "图片文件"}`;
+    }
+    function emptyStateHtml(title,desc){return `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 64 74" fill="none"><path d="M13 8 43 4c6-1 11 3 12 9l7 46c1 5-3 9-8 10l-31 4c-5 1-9-3-10-8L6 19c-1-5 2-10 7-11Z" fill="#e6f0e9" stroke="#c3d9ca"/><path d="M8 13 38 8c6-1 10 3 11 9l7 45c1 5-3 9-8 10l-30 4c-5 1-9-3-10-8L2 24c-1-5 1-10 6-11Z" fill="#fff" stroke="#b7d1c0"/><path d="m20 31 22-3M21 39l22-3M22 47l15-2" stroke="#8fb7a0" stroke-width="2" stroke-linecap="round"/></svg></div><div class="empty-title">${title}</div><div class="empty-desc">${desc}</div></div>`;}
+
+    function renderDocument(container, url, file, label) {
+      container.classList.add("has-content");
+      if (file.type === "application/pdf") container.innerHTML = `<iframe title="${label}" src="${url}#toolbar=0&navpanes=0"></iframe>`;
+      else container.innerHTML = `<img alt="${label}" src="${url}">`;
+    }
+
+    function resetAll() {
+      selectedFile = null;
+      translatedBlob = null;
+      translatedFileName = null;
+      if (originalUrl) URL.revokeObjectURL(originalUrl);
+      if (translatedUrl) URL.revokeObjectURL(translatedUrl);
+      originalUrl = translatedUrl = null;
+      fileInput.value = "";
+      byId("previewContainer").innerHTML = emptyStateHtml("等待添加文件", "选择文件或粘贴截图后即可查看。");
+      byId("resultContainer").innerHTML = emptyStateHtml("暂无译文", "添加文件并开始翻译后，可在这里查看译文。");
+      byId("previewContainer").classList.remove("has-content");
+      byId("resultContainer").classList.remove("has-content");
+      byId("dropZone").querySelector(".drop-title").textContent = "拖拽文件到这里";
+      byId("dropZone").querySelector(".drop-hint").textContent = "PDF、JPG、PNG、WebP";
+      byId("statusCard").classList.add("is-hidden");
+      byId("elapsedLabel").textContent = "等待翻译";
+      byId("parseLabel").textContent = "—";
+      byId("translateLabel").textContent = "—";
+      byId("renderLabel").textContent = "—";
+      byId("translateBtn").disabled = true;
+      byId("translateBtn").innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>开始翻译';
+      log("已重置", "info");
+    }
+
+    async function startTranslate() {
+      if (!selectedFile) return;
+      const button = byId("translateBtn");
+      button.disabled = true;
+      button.innerHTML = '<span class="spinner" aria-hidden="true"></span>处理中...';
+      showStatus("translating");
+
+      const form = new FormData();
+      form.append("file", selectedFile);
+      form.append("target_lang", byId("targetLang").value);
+      form.append("source_lang", byId("sourceLang").value);
+      form.append("glossary", JSON.stringify(targetGlossary()));
+      const selectedModel = byId("modelPreset")?.value;
+      if (selectedModel && selectedModel !== "custom" && !byId("llmModel").value.trim()) form.append("llm_model", selectedModel);
+      const llmBaseUrl = byId("llmBaseUrl").value.trim();
+      const llmApiKey = byId("llmApiKey").value.trim();
+      const llmModel = byId("llmModel").value.trim();
+      if (llmBaseUrl) form.append("llm_base_url", llmBaseUrl);
+      if (llmApiKey) form.append("llm_api_key", llmApiKey);
+      if (llmModel) form.append("llm_model", llmModel);
+      form.append("return_file", "true");
+      const startTime = Date.now();
+      log(`开始翻译: ${selectedFile.name} (→${byId("targetLang").value})`);
+
+      try {
+        const response = await fetch(apiBase() + "/api/v1/translate", { method: "POST", body: form });
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          throw new Error(error.detail || `HTTP ${response.status}`);
+        }
+        const translatedFields = response.headers.get("X-Translated-Fields");
+        const parsedPages = response.headers.get("X-Parsed-Pages");
+        const fallbackFields = response.headers.get("X-Fallback-Translated-Fields");
+        const ambiguousAmounts = response.headers.get("X-Ambiguous-Amounts");
+        const serverElapsed = response.headers.get("X-Elapsed-Time");
+        const parseTime = response.headers.get("X-Parse-Time");
+        const translateTime = response.headers.get("X-Translate-Time");
+        const renderTime = response.headers.get("X-Render-Time");
+        translatedBlob = await response.blob();
+        translatedFileName = "translated_" + selectedFile.name.replace(/\.[^.]+$/, ".pdf");
+        const elapsedTimeSec = serverElapsed ? Number(serverElapsed).toFixed(2) : ((Date.now() - startTime) / 1000).toFixed(2);
+        const detailParts = [
+          parseTime ? `解析 ${parseTime}s` : null,
+          translateTime ? `翻译 ${translateTime}s` : null,
+          renderTime ? `渲染 ${renderTime}s` : null,
+          translatedFields ? `译文字段 ${translatedFields}` : null,
+          parsedPages ? `解析页数 ${parsedPages}` : null,
+          fallbackFields && fallbackFields !== "0" ? `补译 ${fallbackFields}` : null,
+          ambiguousAmounts && ambiguousAmounts !== "0" ? `金额歧义 ${ambiguousAmounts}` : null,
+        ].filter(Boolean).join(" · ");
+        log(
+          `翻译完成，总耗时 ${elapsedTimeSec}s${detailParts ? `（${detailParts}）` : ""}，结果 ${humanSize(translatedBlob.size)}`,
+          "success"
+        );
+        showResult();
+        byId("elapsedLabel").textContent = `${elapsedTimeSec}s`;
+        byId("parseLabel").textContent = parseTime ? `${Number(parseTime).toFixed(2)}s` : "—";
+        byId("translateLabel").textContent = translateTime ? `${Number(translateTime).toFixed(2)}s` : "—";
+        byId("renderLabel").textContent = renderTime ? `${Number(renderTime).toFixed(2)}s` : "—";
+        showStatus("done", elapsedTimeSec, translatedFields, parsedPages, fallbackFields, ambiguousAmounts, parseTime, translateTime, renderTime);
+      } catch (error) {
+        log(`翻译失败: ${error.message}`, "error");
+        showStatus("error", error.message);
+      } finally {
+        button.disabled = false;
+        button.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>开始翻译';
+      }
+    }
+
+    function showStatus(state, data, translatedFields = null, parsedPages = null, fallbackFields = null, ambiguousAmounts = null, parseTime = null, translateTime = null, renderTime = null) {
+      const card = byId("statusCard");
+      const content = byId("statusContent");
+      card.classList.remove("is-hidden");
+      if (state === "translating") {
+        content.innerHTML = '<div class="status-message"><span class="spinner" aria-hidden="true"></span><span>版面解析与翻译处理中...</span></div><div class="progress-track"><div class="progress-value"></div></div>';
+      } else if (state === "done") {
+        content.innerHTML = '<div class="status-message is-success">翻译完成</div>';
+        const details = document.createElement("div");
+        details.className = "status-details";
+        const parts = [`总耗时: ${data}s`];
+        if (parseTime) parts.push(`解析耗时: ${parseTime}s`);
+        if (translateTime) parts.push(`翻译耗时: ${translateTime}s`);
+        if (renderTime) parts.push(`渲染耗时: ${renderTime}s`);
+        parts.push(`输出大小: ${humanSize(translatedBlob?.size || 0)}`);
+        if (translatedFields) parts.push(`译文字段: ${translatedFields}`);
+        if (parsedPages) parts.push(`解析页数: ${parsedPages}`);
+        if (fallbackFields && fallbackFields !== "0") parts.push(`补译字段: ${fallbackFields}`);
+        if (ambiguousAmounts && ambiguousAmounts !== "0") parts.push(`金额歧义: ${ambiguousAmounts}`);
+        details.textContent = parts.join(" · ");
+        content.appendChild(details);
+      } else if (state === "error") {
+        content.innerHTML = '<div class="status-message is-error">处理失败</div>';
+        const details = document.createElement("div");
+        details.className = "status-details";
+        details.textContent = data;
+        content.appendChild(details);
+      }
+    }
+
+    function showResult() {
+      if (!translatedBlob) return;
+      if (translatedUrl) URL.revokeObjectURL(translatedUrl);
+      translatedUrl = URL.createObjectURL(translatedBlob);
+      const resultFile = { type: translatedBlob.type || (translatedFileName.endsWith(".pdf") ? "application/pdf" : "image/jpeg") };
+      renderDocument(byId("resultContainer"), translatedUrl, resultFile, "翻译后的文档");
+    }
+
+    function downloadResult() {
+      if (!translatedBlob) return;
+      const url = URL.createObjectURL(translatedBlob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = translatedFileName || "translated_output";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      log(`已下载: ${translatedFileName}`, "success");
+    }
+
+    byId("brand").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    byId("pasteButton").addEventListener("click", pasteScreenshot);
+    byId("pasteButton").addEventListener("keydown", e => {if(e.key==="Enter"||e.key===" "){e.preventDefault();pasteScreenshot();}});
+    document.addEventListener("paste", event => {const item=[...(event.clipboardData?.items||[])].find(x=>x.type.startsWith("image/"));if(item){const blob=item.getAsFile();if(blob)handleFile(new File([blob],"pasted-screenshot.png",{type:blob.type}));}});
+    document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="v"&&e.target.tagName!=="INPUT"&&e.target.tagName!=="TEXTAREA"){} if(e.key==="Escape")byId("previewWorkspace").classList.remove("fullscreen");});
+  </script>
+</body>
+</html>

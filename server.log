@@ -1,0 +1,63 @@
+INFO:     Started server process [48493]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8188 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49287 - "GET /health HTTP/1.1" 200 OK
+[2026-12-11 16:39:17] [INFO] [doc_translate]: 当前请求术语表: []
+[2026-12-11 16:39:17] [INFO] [doc_translate]: 当前请求术语表 (0 条): []
+[2026-12-11 16:39:17] [INFO] [doc_translate]: True
+[2026-12-11 16:39:17] [INFO] [doc_translate]: /private/var/folders/vc/gb95kbzs5b3gwn203b56dlpr0000gn/T/trans_api_coc8iv3s/debug_translated_20261207165655
+[2026-12-11 16:39:17] [INFO] [doc_translate]: MinerU 4.x Tasks 解析：20261207165655.pdf，tier=standard
+[2026-12-11 16:39:17] [INFO] [doc_translate]: MinerU 4.x Tasks 创建响应：HTTP 202
+[2026-12-11 16:39:17] [INFO] [doc_translate]: MinerU 4.x Tasks 创建响应：{'task_id': 'job_37dc48bcee050d0b0b7dd842', 'status': 'waiting-file', 'files': [{'file_id': 'file-3261f78bafe80f86dba8363d', 'file_name': '20261207165655.pdf', 'status': 'waiting-file', 'upload': {'url': 'http://10.16.41.190:4000/v1/tasks/job_37dc48bcee050d0b0b7dd842/uploads/file-3261f78bafe80f86dba8363d', 'headers': {'Content-Type': 'application/octet-stream'}, 'expires_at': 1796981590}}]}
+[2026-12-11 16:39:19] [INFO] [doc_translate]: MinerU 4.x Middle JSON 解析：{'metadata': {'file_suffix': 'pdf', 'producer': {'name': 'mineru', 'version': '4.2.3'}, 'document': {'page_count': 1, 'page_count_kind': 'physical'}}, 'extensions': {'mineru': {'tier': 'standard', 'parse_mode': 'ocr'}, 'docvortex_layout': {'version': 1, 'pages': [{'page_idx': 0, 'width_pt': 413, 'height_pt': 332}]}}, 'pages': [{'page_idx': 0, 'blocks': [{'type': 'text', 'index': 0, 'bbox': [0.017, 0.034, 0.873, 0.189], 'content': [{'type': 'text', 'content': 'บริษัท ซิน หย่วน ต้า รับเบอร์ (ประเทศไทย) จํากัด\nสาขา:สำนักงานใหญ่ 888 หมู่ที่ 6 ฝ่ายสกองติน อําเภอแกง จังหวัดระยอง 22160\nเลขที่ RD25112502\nวันที่ 25/11/25'}]}, {'type': 'text', 'index': 1, 'bbox': [0.02, 0.184, 0.131, 0.224], 'content': [{'type': 'text', 'content': 'สมุตรายวันชื่อ'}]}, {'type': 'text', 'index': 2, 'bbox': [0.019, 0.223, 0.647, 0.265], 'content': [{'type': 'text', 'content': 'รายละเอียด ซื้อเชื่อจาก บจาก. รักษาความปลอดภัย เบส กรุป'}]}, {'type': 'table', 'index': 3, 'bbox': [0.026, 0.28, 0.987, 0.886], 'content': [{'type': 'table_body', 'index': 3, 'bbox': [0.026, 0.28, 0.987, 0.886], 'image_path': 'images/page_0_table_3.jpg', 'content': '<table><tr><td>เลขที่บัญชี</td><td colspan="2">รายละเอียด</td><td>letติท</td><td>letครติต</td></tr><tr><td>6220-061155-002120-01</td><td colspan="2">ค่ายามรักษาความปลอดภัยภาษีซื้อ-ยังไม่ถึงกําหนดเจ้าหนี้การค้า</td><td>188,500.0013,195.00</td><td>201,695.00</td></tr><tr><td colspan="3">(สองแสนหนึ่งพันหภร้อย เก้าสืบห้าบทถ้วน) .รวม</td><td>201,695.00</td><td>201,695.00</td></tr><tr><td colspan="2"></td><td></td><td colspan="2"></td></tr><tr><td colspan="2">ผู้จัดทํา____</td><td>ผู้ตรวจสอบ____</td><td rowspan="2" colspan="2">PZ/1/26</td></tr><tr><td colspan="2"></td><td></td></tr></table>'}]}]}], 'is_full_document': True, 'schema': 'docvortex.middle', 'schema_version': '2.0'}
+[2026-12-11 16:39:19] [INFO] [doc_translate]: MinerU 4.x ZIP 解析完成：Middle JSON=middle_json.json，图像资源=1
+[2026-12-11 16:39:19] [INFO] [doc_translate]: <src.services.llm_client.LLMTranslatorClient object at 0x110fe86d0>
+[2026-12-11 16:39:19] [INFO] [doc_translate]: LLM 批次 model=deepseek-v4 fields=11 api_calls=0 cache_hits=11 elapsed=0.002s
+INFO:     127.0.0.1:49287 - "POST /api/v1/translate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49293 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49304 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49314 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49323 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49335 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49347 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49353 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49363 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49371 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49387 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49397 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49439 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49468 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49497 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49571 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49913 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50318 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50546 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50609 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50661 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50919 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50972 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51003 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51037 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51056 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51078 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51101 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51131 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51170 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51196 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51225 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51250 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51413 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51443 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51483 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51522 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51556 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51622 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51663 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51710 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51896 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52066 - "GET /health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [48493]

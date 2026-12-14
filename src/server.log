@@ -1,0 +1,73 @@
+[2026-12-11 16:24:18] [INFO] [doc_translate]: Debug Mode
+INFO:     Started server process [46864]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8188 (Press CTRL+C to quit)
+INFO:     127.0.0.1:64869 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64882 - "GET /health HTTP/1.1" 200 OK
+[2026-12-11 16:24:29] [INFO] [doc_translate]: 选用中文字体: /Library/Fonts/Arial Unicode.ttf
+[2026-12-11 16:24:29] [INFO] [doc_translate]: Debug: True
+True
+[2026-12-11 16:24:29] [INFO] [doc_translate]: >>> 开始处理文档: 20261207165655.jpg (类型: auto, 目标语种: zh)
+[2026-12-11 16:24:29] [INFO] [doc_translate]: 已加载文档页面，共 1 页
+[2026-12-11 16:24:29] [INFO] [doc_translate]: --- [步骤 1/4] 版面分析与文字识别 ---
+[2026-12-11 16:24:29] [ERROR] [doc_translate]: API 处理失败: [Errno 2] No such file or directory: 'tesseract'
+Traceback (most recent call last):
+  File "/Users/alberthu/Documents/github/BabelDOC/src/api.py", line 69, in translate_document
+    res = pipeline.process(
+          ^^^^^^^^^^^^^^^^^
+  File "/Users/alberthu/Documents/github/BabelDOC/src/pipeline/orchestrator.py", line 178, in process
+    readings = [
+               ^
+  File "/Users/alberthu/Documents/github/BabelDOC/src/pipeline/orchestrator.py", line 179, in <listcomp>
+    probe(image) if isinstance(self.parser, MinerUClient) else (0, "auto")
+    ^^^^^^^^^^^^
+  File "/Users/alberthu/Documents/github/BabelDOC/src/services/page_recognition.py", line 77, in probe
+    osd = subprocess.run(
+          ^^^^^^^^^^^^^^^
+  File "/Users/alberthu/miniforge3/envs/yolo/lib/python3.11/subprocess.py", line 546, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alberthu/miniforge3/envs/yolo/lib/python3.11/subprocess.py", line 1022, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/Users/alberthu/miniforge3/envs/yolo/lib/python3.11/subprocess.py", line 1899, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'tesseract'
+INFO:     127.0.0.1:64882 - "POST /api/v1/translate HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64890 - "GET /health HTTP/1.1" 200 OK
+[2026-12-11 16:24:40] [INFO] [doc_translate]: Debug: True
+True
+[2026-12-11 16:24:40] [INFO] [doc_translate]: >>> 开始处理文档: 20261207165655.jpg (类型: auto, 目标语种: zh)
+[2026-12-11 16:24:40] [INFO] [doc_translate]: 已加载文档页面，共 1 页
+[2026-12-11 16:24:40] [INFO] [doc_translate]: --- [步骤 1/4] 版面分析与文字识别 ---
+[2026-12-11 16:24:40] [ERROR] [doc_translate]: API 处理失败: [Errno 2] No such file or directory: 'tesseract'
+Traceback (most recent call last):
+  File "/Users/alberthu/Documents/github/BabelDOC/src/api.py", line 69, in translate_document
+    res = pipeline.process(
+          ^^^^^^^^^^^^^^^^^
+  File "/Users/alberthu/Documents/github/BabelDOC/src/pipeline/orchestrator.py", line 178, in process
+    readings = [
+               ^
+  File "/Users/alberthu/Documents/github/BabelDOC/src/pipeline/orchestrator.py", line 179, in <listcomp>
+    probe(image) if isinstance(self.parser, MinerUClient) else (0, "auto")
+    ^^^^^^^^^^^^
+  File "/Users/alberthu/Documents/github/BabelDOC/src/services/page_recognition.py", line 77, in probe
+    osd = subprocess.run(
+          ^^^^^^^^^^^^^^^
+  File "/Users/alberthu/miniforge3/envs/yolo/lib/python3.11/subprocess.py", line 546, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alberthu/miniforge3/envs/yolo/lib/python3.11/subprocess.py", line 1022, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/Users/alberthu/miniforge3/envs/yolo/lib/python3.11/subprocess.py", line 1899, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'tesseract'
+INFO:     127.0.0.1:64890 - "POST /api/v1/translate HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:64900 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64914 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64925 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64933 - "GET /health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [46864]

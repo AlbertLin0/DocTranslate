@@ -1,0 +1,116 @@
+{
+  "middle_json": {
+    "metadata": {
+      "file_suffix": "pdf",
+      "producer": {
+        "name": "mineru",
+        "version": "4.2.3"
+      },
+      "document": {
+        "page_count": 1,
+        "page_count_kind": "physical"
+      }
+    },
+    "extensions": {
+      "mineru": {
+        "tier": "standard",
+        "parse_mode": "ocr"
+      },
+      "docvortex_layout": {
+        "version": 1,
+        "pages": [
+          {
+            "page_idx": 0,
+            "width_pt": 413,
+            "height_pt": 332
+          }
+        ]
+      }
+    },
+    "pages": [
+      {
+        "page_idx": 0,
+        "blocks": [
+          {
+            "type": "text",
+            "index": 0,
+            "bbox": [
+              0.017,
+              0.034,
+              0.873,
+              0.189
+            ],
+            "content": [
+              {
+                "type": "text",
+                "content": "บริษัท ซิน หย่วน ต้า รับเบอร์ (ประเทศไทย) จํากัด\nสาขา:สำนักงานใหญ่ 888 หมู่ที่ 6 ฝ่ายสกองติน อําเภอแกง จังหวัดระยอง 22160\nเลขที่ RD25112502\nวันที่ 25/11/25"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "index": 1,
+            "bbox": [
+              0.02,
+              0.184,
+              0.131,
+              0.224
+            ],
+            "content": [
+              {
+                "type": "text",
+                "content": "สมุตรายวันชื่อ"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "index": 2,
+            "bbox": [
+              0.019,
+              0.223,
+              0.647,
+              0.265
+            ],
+            "content": [
+              {
+                "type": "text",
+                "content": "รายละเอียด ซื้อเชื่อจาก บจาก. รักษาความปลอดภัย เบส กรุป"
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "index": 3,
+            "bbox": [
+              0.026,
+              0.28,
+              0.987,
+              0.886
+            ],
+            "content": [
+              {
+                "type": "table_body",
+                "index": 3,
+                "bbox": [
+                  0.026,
+                  0.28,
+                  0.987,
+                  0.886
+                ],
+                "image_path": "images/page_0_table_3.jpg",
+                "content": "<table><tr><td>เลขที่บัญชี</td><td colspan=\"2\">รายละเอียด</td><td>letติท</td><td>letครติต</td></tr><tr><td>6220-061155-002120-01</td><td colspan=\"2\">ค่ายามรักษาความปลอดภัยภาษีซื้อ-ยังไม่ถึงกําหนดเจ้าหนี้การค้า</td><td>188,500.0013,195.00</td><td>201,695.00</td></tr><tr><td colspan=\"3\">(สองแสนหนึ่งพันหภร้อย เก้าสืบห้าบทถ้วน) .รวม</td><td>201,695.00</td><td>201,695.00</td></tr><tr><td colspan=\"2\"></td><td></td><td colspan=\"2\"></td></tr><tr><td colspan=\"2\">ผู้จัดทํา____</td><td>ผู้ตรวจสอบ____</td><td rowspan=\"2\" colspan=\"2\">PZ/1/26</td></tr><tr><td colspan=\"2\"></td><td></td></tr></table>"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "is_full_document": true,
+    "schema": "docvortex.middle",
+    "schema_version": "2.0"
+  },
+  "images": {
+    "images/page_0_table_3.jpg": "<base64 omitted, 119788 chars>"
+  }
+}
