@@ -320,7 +320,7 @@ class MinerUClient:
         logger.info("MinerU 解析：%s，%s/%s", source.name, data["backend"], data.get("effort", data["parse_method"]))
         with source.open("rb") as handle:
             response = self.session.post(
-                f"{self.base_url}/file_parse", data=data, headers=headers,
+                f"{self.base_url}/v1/file_parse", data=data, headers=headers,
                 files={"files": (source.name, handle, "application/pdf")}, timeout=(5, self.timeout),
             )
         if response.status_code == 409:

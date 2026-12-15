@@ -64,7 +64,7 @@ class AppSettings(_BaseConfig):
     MINERU_BASE_URL: str = Field(default="http://localhost:8011", description="MinerU 解析服务基础地址")
     MINERU_API_KEY: Optional[str] = Field(default="053b9a3a6a153ea4be955ee66157cbe1c5c71f1837b61ea8aabdd41170ad7a92", description="MinerU 鉴权 Key（如有）")
     MINERU_API_MODE: str = Field(
-        default="v1_tasks", description="MinerU 接口模式：legacy、v1_file_parse 或 v1_tasks"
+        default="v1_file_parse", description="MinerU 接口模式：legacy、v1_file_parse 或 v1_tasks"
     )
     MINERU_V1_TIER: str = Field(default="standard", description="MinerU 4.x PDF/图片解析档位")
     MINERU_SCAN_BACKEND: str = Field(default="hybrid-engine", description="扫描页及图片默认解析后端")
